@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if form.instance.pk %}Update{% else %}Create{% endif %} Post - My Django Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-{% if form.instance.pk %}info{% else %}success{% endif %} text-white">
+                <h2 class="mb-0">
+                    {% if form.instance.pk %}
+                        <i class="bi bi-pencil-square"></i> Update Post
+                    {% else %}
+                        <i class="bi bi-plus-circle"></i> Create New Post
+                    {% endif %}
+                </h2>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.media }}
+                    {{ form|crispy }}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% if form.instance.pk %}{% url 'post-detail' form.instance.pk %}{% else %}{% url 'post-list' %}{% endif %}" 
+                           class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-{% if form.instance.pk %}info{% else %}success{% endif %}">
+                            <i class="bi bi-save"></i> 
+                            {% if form.instance.pk %}Update{% else %}Create{% endif %} Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container--default .select2-selection--single,
+    .select2-container--default .select2-selection--multiple {
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        padding: 0.375rem 0.75rem;
+        height: auto;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #0d6efd;
+        border: 1px solid #0d6efd;
+        color: white;
+        border-radius: 4px;
+        padding: 0 5px;
+        margin-top: 4px;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        color: white;
+        margin-right: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    // Initialize Select2 for category and tags
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Select2 for category dropdown
+        $('#id_category').select2({
+            placeholder: 'Select a category (optional)',
+            allowClear: true,
+            width: '100%',
+            theme: 'bootstrap-5'
+        });
+        
+        // Initialize Select2 for tags
+        $('#id_tags').select2({
+            placeholder: 'Select tags (optional)',
+            allowClear: true,
+            width: '100%',
+            theme: 'bootstrap-5',
+            closeOnSelect: false
+        });
+        
+        // Add Bootstrap classes to form elements
+        const titleInput = document.querySelector('#id_title');
+        if (titleInput) {
+            titleInput.classList.add('form-control');
+            titleInput.placeholder = 'Enter post title...';
+        }
+        
+        // Add Bootstrap class to the content textarea
+        const contentTextarea = document.querySelector('#id_content');
+        if (contentTextarea) {
+            contentTextarea.classList.add('form-control');
+            contentTextarea.rows = 10;
+        }
+        
+        // Add Bootstrap class to the is_published checkbox
+        const isPublishedCheckbox = document.querySelector('#id_is_published');
+        if (isPublishedCheckbox) {
+            isPublishedCheckbox.classList.add('form-check-input');
+            
+            // Add a label with custom styling
+            const label = isPublishedCheckbox.parentElement;
+            label.classList.add('form-check', 'form-switch');
+            
+            // Add a custom switch
+            isPublishedCheckbox.classList.add('form-check-input');
+            isPublishedCheckbox.role = 'switch';
+            
+            // Add a custom label text
+            const labelText = document.createElement('span');
+            labelText.className = 'form-check-label';
+            labelText.textContent = 'Publish this post';
+            
+            // Insert the label text after the checkbox
+            isPublishedCheckbox.after(labelText);
+        }
+    });
+</script>
+{% endblock %}

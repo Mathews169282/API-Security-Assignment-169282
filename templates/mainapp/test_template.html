@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Test Template</title>
+</head>
+<body>
+    <h1>Test Template</h1>
+    
+    <!-- Test basic template tags -->
+    <p>Post Title: {{ post.title }}</p>
+    
+    <!-- Test comment form -->
+    {% if user.is_authenticated %}
+        <form method="post" action="#">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit">Submit</button>
+        </form>
+    {% else %}
+        <p>Please <a href="#">login</a> to comment.</p>
+    {% endif %}
+    
+    <!-- Test comments display -->
+    <h2>Comments</h2>
+    {% if post.comments.exists %}
+        {% for comment in post.comments.all %}
+            <div>
+                <p><strong>{{ comment.author.username }}</strong>: {{ comment.content }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No comments yet.</p>
+    {% endif %}
+</body>
+</html>

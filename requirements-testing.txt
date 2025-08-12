@@ -1,0 +1,16 @@
+# Core testing requirements
+pytest==7.4.0
+pytest-django==4.5.2
+
+# Browser automation
+selenium==4.10.0
+webdriver-manager==3.8.6
+
+# Test reporting
+pytest-html==4.0.2
+
+# Minimal Django project requirements
+Django==4.2.4
+Pillow==10.0.0
+django-crispy-forms==2.3  # Updated to be compatible with crispy-bootstrap5
+crispy-bootstrap5==2025.6

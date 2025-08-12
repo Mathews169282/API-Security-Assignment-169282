@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Posts by {{ view.kwargs.username }} - My Django Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="d-flex align-items-center mb-4">
+            <div class="flex-shrink-0">
+                <img 
+                    src="{{ user.profile.profile_picture.url|default:'/static/images/default-avatar.png' }}" 
+                    class="rounded-circle" 
+                    width="60" 
+                    height="60" 
+                    alt="{{ view.kwargs.username }}"
+                >
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h1 class="mb-0">{{ view.kwargs.username }}</h1>
+                <p class="text-muted mb-0">
+                    {{ page_obj.paginator.count }} post{{ page_obj.paginator.count|pluralize }}
+                </p>
+            </div>
+            {% if user.is_authenticated and user.username == view.kwargs.username %}
+                <div class="flex-shrink-0">
+                    <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-lines-fill"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'post-create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> New Post
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <hr class="my-4">
+        
+        <!-- User's Bio -->
+        {% if user.profile.bio %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">About</h5>
+                    <p class="card-text">{{ user.profile.bio|linebreaks }}</p>
+                    {% if user.profile.location %}
+                        <p class="card-text">
+                            <i class="bi bi-geo-alt"></i> {{ user.profile.location }}
+                        </p>
+                    {% endif %}
+                    {% if user.profile.birth_date %}
+                        <p class="card-text">
+                            <i class="bi bi-calendar"></i> 
+                            Born on {{ user.profile.birth_date|date:"F d, Y" }}
+                        </p>
+                    {% endif %}
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Member since {{ user.date_joined|date:"F Y" }}
+                        </small>
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- User's Posts -->
+        <h2 class="mb-4">Posts</h2>
+        
+        {% if page_obj %}
+            {% for post in page_obj %}
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h3 class="card-title">
+                                <a href="{% url 'post-detail' post.pk %}" class="text-decoration-none">
+                                    {{ post.title }}
+                                </a>
+                            </h3>
+                            <small class="text-muted">
+                                {{ post.published_date|date:"F d, Y" }}
+                            </small>
+                        </div>
+                        <p class="card-text">
+                            {{ post.content|truncatewords:50|linebreaks }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'post-detail' post.pk %}" class="btn btn-sm btn-outline-primary">
+                                Read More →
+                            </a>
+                            <small class="text-muted">
+                                {{ post.comments.count }} comment{{ post.comments.count|pluralize }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1" aria-label="First">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+            
+        {% else %}
+            <div class="alert alert-info">
+                {% if user.is_authenticated and user.username == view.kwargs.username %}
+                    You haven't written any posts yet. 
+                    <a href="{% url 'post-create' %}">Create your first post!</a>
+                {% else %}
+                    {{ view.kwargs.username }} hasn't published any posts yet.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add smooth scrolling to pagination links
+    document.addEventListener('DOMContentLoaded', function() {
+        const paginationLinks = document.querySelectorAll('.pagination a');
+        paginationLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const url = this.getAttribute('href');
+                window.location.href = url;
+            });
+        });
+    });
+</script>
+{% endblock %}

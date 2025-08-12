@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load model_filters %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <div class="avatar-upload" style="max-width: 80px;">
+                            <div class="avatar-preview" style="width: 80px; height: 80px;">
+                                <div style="background-image: url('{{ user.profile.get_avatar_url }}');" class="{% if not user.profile.profile_picture %}avatar-placeholder{% endif %}">
+                                    {% if not user.profile.profile_picture %}
+                                        <i class="bi bi-person" style="font-size: 2rem;"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ms-4 text-start">
+                            <h1 class="h3 mb-1">Welcome back, {{ user.username }}!</h1>
+                            <p class="text-muted mb-0">Here's what's been happening in your account.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 mb-1">Total Posts</h6>
+                            <h2 class="mb-0">{{ post_count }}</h2>
+                        </div>
+                        <i class="bi bi-file-earmark-post display-4 opacity-25"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0 pt-0">
+                    <a href="{% url 'post-create' %}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-plus-circle me-1"></i> New Post
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 mb-1">Comments</h6>
+                            <h2 class="mb-0">{{ comment_count }}</h2>
+                        </div>
+                        <i class="bi bi-chat-square-text display-4 opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 mb-1">Member Since</h6>
+                            <h5 class="mb-0">{{ user.date_joined|date:"F j, Y" }}</h5>
+                        </div>
+                        <i class="bi bi-calendar3 display-4 opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 mb-1">Last Login</h6>
+                            <h5 class="mb-0">{{ user.last_login|timesince }} ago</h5>
+                        </div>
+                        <i class="bi bi-clock-history display-4 opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Latest Activity</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if latest_activity %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in latest_activity %}
+                                <div class="list-group-item border-0 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            {% if activity|model_name == 'post' %}
+                                                <span class="badge bg-primary rounded-circle p-2">
+                                                    <i class="bi bi-file-earmark-post"></i>
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-success rounded-circle p-2">
+                                                    <i class="bi bi-chat-square-text"></i>
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            {% if activity|model_name == 'post' %}
+                                                <h6 class="mb-1">
+                                                    <a href="{% url 'post-detail' activity.slug %}" class="text-decoration-none">
+                                                        You created a new post: <strong>{{ activity.title }}</strong>
+                                                    </a>
+                                                </h6>
+                                                <p class="text-muted small mb-0">{{ activity.content|striptags|truncatewords:15 }}</p>
+                                            {% else %}
+                                                <h6 class="mb-1">
+                                                    <a href="{% url 'post-detail' activity.post.slug %}#comment-{{ activity.id }}" class="text-decoration-none">
+                                                        You commented on <strong>{{ activity.post.title }}</strong>
+                                                    </a>
+                                                </h6>
+                                                <p class="text-muted small mb-0">{{ activity.content|striptags|truncatewords:15 }}</p>
+                                            {% endif %}
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>{{ activity.created_at|timesince }} ago
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-activity display-4 text-muted mb-3"></i>
+                            <p class="text-muted">No recent activity to display.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white border-top">
+                    <a href="{% url 'user-posts' user.username %}" class="btn btn-outline-primary btn-sm">
+                        View All Activity <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'post-create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-plus-circle me-3 text-primary"></i>
+                        <div>
+                            <h6 class="mb-0">Create New Post</h6>
+                            <small class="text-muted">Start writing a new blog post</small>
+                        </div>
+                    </a>
+                    <a href="{% url 'profile' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-person me-3 text-primary"></i>
+                        <div>
+                            <h6 class="mb-0">Edit Profile</h6>
+                            <small class="text-muted">Update your personal information</small>
+                        </div>
+                    </a>
+                    <a href="{% url 'password_change' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-shield-lock me-3 text-primary"></i>
+                        <div>
+                            <h6 class="mb-0">Change Password</h6>
+                            <small class="text-muted">Update your account password</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Recent Posts -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Your Recent Posts</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% if recent_posts %}
+                        {% for post in recent_posts %}
+                            <a href="{% url 'post-detail' post.slug %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ post.title }}</h6>
+                                    <small class="text-muted">{{ post.created_at|timesince }} ago</small>
+                                </div>
+                                <small class="text-muted">
+                                    {% if post.is_published %}
+                                        <span class="badge bg-success">Published</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Draft</span>
+                                    {% endif %}
+                                    <span class="ms-2">{{ post.comment_count }} comments</span>
+                                </small>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-journal-text display-6 text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No posts yet</p>
+                            <a href="{% url 'post-create' %}" class="btn btn-sm btn-primary mt-2">
+                                <i class="bi bi-plus-circle me-1"></i> Create Your First Post
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        // Enable Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+{% endblock %}

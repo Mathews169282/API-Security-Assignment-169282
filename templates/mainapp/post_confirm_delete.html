@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Post - My Django Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h2 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Delete Post
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="lead">Are you sure you want to delete the post "{{ object.title }}"?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+                
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ object.title }}</h5>
+                        <p class="card-text text-muted small">
+                            Posted on {{ object.published_date|date:"F d, Y" }} by 
+                            <a href="{% url 'user-posts' object.author.username %}" class="text-decoration-none">
+                                {{ object.author.username }}
+                            </a>
+                        </p>
+                        <div class="post-preview">
+                            {{ object.content|truncatewords:30|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'post-detail' object.pk %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Yes, Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Prevent accidental form submission
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const submitButton = this.querySelector('button[type="submit"]');
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

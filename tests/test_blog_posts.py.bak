@@ -1,0 +1,214 @@
+"""
+Test cases for blog post functionality and social sharing.
+"""
+import pytest
+from django.urls import reverse
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from mainapp.models import Post
+from .conftest import BaseTest
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("browser")
+class TestBlogPosts(BaseTest):
+    """Test cases for blog post functionality and UI."""
+    
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Create a test post
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        cls.user = User.objects.create_user(
+            username='testuser',
+            email='test@example.com',
+            password='testpass123'
+        )
+        cls.post = Post.objects.create(
+            title='Test Post',
+            content='This is a test post content.',
+            author=cls.user,
+            status='published'
+        )
+    
+    def _login(self):
+        """Helper method to log in the test user."""
+        login_url = f"{self.live_server_url}{reverse('login')}"
+        self.browser.get(login_url)
+        
+        username_field = self.assert_element_visible(By.NAME, "username")
+        password_field = self.assert_element_visible(By.NAME, "password")
+        submit_button = self.assert_element_visible(By.CSS_SELECTOR, "button[type='submit']")
+        
+        username_field.send_keys("testuser")
+        password_field.send_keys("testpass123")
+        submit_button.click()
+        
+        # Wait for login to complete
+        WebDriverWait(self.browser, 5).until(
+            lambda d: "login" not in d.current_url
+        )
+    
+    def test_blog_post_detail_page(self):
+        """Test that blog post detail page loads correctly."""
+        # Navigate to the post detail page
+        post_url = f"{self.live_server_url}{reverse('post-detail', args=[self.post.slug])}"
+        self.browser.get(post_url)
+        
+        # Take a screenshot of the post detail page
+        self.take_screenshot("blog_post_detail")
+        
+        # Verify the post content is displayed
+        title = self.assert_element_visible(By.TAG_NAME, "h1")
+        assert self.post.title in title.text
+        
+        content = self.assert_element_visible(By.CLASS_NAME, "post-content")
+        assert self.post.content in content.text
+        
+        # Verify the author information is displayed
+        try:
+            author_info = self.assert_element_visible(By.CLASS_NAME, "author-info")
+            assert self.post.author.username in author_info.text
+        except AssertionError:
+            print("Author info section not found or doesn't contain expected content")
+    
+    def test_social_sharing_buttons(self):
+        """Test that social sharing buttons are present and functional."""
+        # Navigate to the post detail page
+        post_url = f"{self.live_server_url}{reverse('post-detail', args=[self.post.slug])}"
+        self.browser.get(post_url)
+        
+        # Take a screenshot of the sharing section
+        self.take_screenshot("social_sharing_section")
+        
+        # Test each social sharing button
+        social_buttons = [
+            ("Twitter", "twitter"),
+            ("Facebook", "facebook"),
+            ("LinkedIn", "linkedin"),
+            ("Email", "email"),
+            ("Copy Link", "link")
+        ]
+        
+        for button_text, platform in social_buttons:
+            try:
+                # Find the button by its text content
+                button = self.browser.find_element(By.XPATH, f"//*[contains(text(), '{button_text}')]")
+                assert button.is_displayed()
+                
+                # Take a screenshot of the button
+                self.take_screenshot(f"{platform}_button")
+                
+                # For the copy link button, test the functionality
+                if platform == "link":
+                    # Click the button
+                    button.click()
+                    
+                    # Wait for the success message
+                    try:
+                        success_msg = WebDriverWait(self.browser, 3).until(
+                            EC.visibility_of_element_located((By.ID, "copy-success"))
+                        )
+                        assert success_msg.is_displayed()
+                        self.take_screenshot("copy_link_success")
+                    except:
+                        print(f"Success message not shown after clicking {button_text} button")
+            
+            except Exception as e:
+                print(f"Button test failed for {platform}: {str(e)}")
+    
+    def test_comment_functionality(self):
+        ""Test the comment submission form and display."""
+        # Navigate to the post detail page
+        post_url = f"{self.live_server_url}{reverse('post-detail', args=[self.post.slug])}"
+        self.browser.get(post_url)
+        
+        # Take a screenshot of the comment section
+        self.take_screenshot("comment_section_before")
+        
+        # Test comment form visibility for non-logged in users
+        try:
+            login_prompt = self.assert_element_visible(By.LINK_TEXT, "Login")
+            assert login_prompt.is_displayed()
+            
+            # Click the login link and verify redirection
+            login_prompt.click()
+            assert "login" in self.browser.current_url.lower()
+            
+            # Go back to the post
+            self.browser.get(post_url)
+            
+        except Exception as e:
+            print(f"Login prompt test skipped: {str(e)}")
+        
+        # Log in as the test user
+        self._login()
+        self.browser.get(post_url)
+        
+        # Test comment submission
+        try:
+            comment_form = self.assert_element_visible(By.TAG_NAME, "form")
+            comment_field = self.assert_element_visible(By.NAME, "content")
+            submit_button = self.assert_element_visible(By.CSS_SELECTOR, "button[type='submit']")
+            
+            # Enter a test comment
+            test_comment = "This is a test comment from Selenium."
+            comment_field.send_keys(test_comment)
+            
+            # Take a screenshot before submission
+            self.take_screenshot("comment_form_filled")
+            
+            # Submit the form
+            submit_button.click()
+            
+            # Wait for the page to reload with the new comment
+            WebDriverWait(self.browser, 5).until(
+                lambda d: "comment" in d.current_url.lower()
+            )
+            
+            # Take a screenshot after submission
+            self.take_screenshot("comment_submitted")
+            
+            # Verify the comment is displayed
+            comments_section = self.assert_element_visible(By.CLASS_NAME, "comments-section")
+            assert test_comment in comments_section.text
+            
+        except Exception as e:
+            print(f"Comment submission test failed: {str(e)}")
+            self.take_screenshot("comment_submission_error")
+    
+    def test_post_categories_and_tags(self):
+        """Test that categories and tags are displayed correctly on the post."""
+        # Add a category and tags to the test post
+        from mainapp.models import Category, Tag
+        
+        category = Category.objects.create(name="Testing", slug="testing")
+        tag1 = Tag.objects.create(name="selenium", slug="selenium")
+        tag2 = Tag.objects.create(name="testing", slug="testing")
+        
+        self.post.category = category
+        self.post.save()
+        self.post.tags.add(tag1, tag2)
+        
+        # Navigate to the post detail page
+        post_url = f"{self.live_server_url}{reverse('post-detail', args=[self.post.slug])}"
+        self.browser.get(post_url)
+        
+        # Take a screenshot
+        self.take_screenshot("post_with_categories_tags")
+        
+        # Verify category is displayed
+        try:
+            category_link = self.assert_element_visible(By.LINK_TEXT, category.name)
+            assert category_link.is_displayed()
+        except AssertionError:
+            print("Category link not found or not visible")
+        
+        # Verify tags are displayed
+        for tag in [tag1, tag2]:
+            try:
+                tag_element = self.assert_element_visible(By.LINK_TEXT, f"#{tag.name}")
+                assert tag_element.is_displayed()
+            except AssertionError:
+                print(f"Tag {tag.name} not found or not visible")

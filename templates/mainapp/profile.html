@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-upload {
+        position: relative;
+        max-width: 150px;
+        margin: 0 auto 20px;
+    }
+    .avatar-upload .avatar-edit {
+        position: absolute;
+        right: 12px;
+        z-index: 1;
+        top: 10px;
+    }
+    .avatar-upload .avatar-edit input {
+        display: none;
+    }
+    .avatar-upload .avatar-edit label {
+        display: inline-block;
+        width: 34px;
+        height: 34px;
+        margin-bottom: 0;
+        border-radius: 100%;
+        background: #ffffff;
+        border: 1px solid #d2d6de;
+        box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.12);
+        cursor: pointer;
+        font-weight: normal;
+        transition: all 0.2s ease-in-out;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .avatar-upload .avatar-edit label:hover {
+        background: #f1f1f1;
+    }
+    .avatar-upload .avatar-preview {
+        width: 150px;
+        height: 150px;
+        position: relative;
+        border-radius: 100%;
+        border: 6px solid #f8f9fa;
+        box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
+    }
+    .avatar-upload .avatar-preview > div {
+        width: 100%;
+        height: 100%;
+        border-radius: 100%;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+    .avatar-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        color: #6c757d;
+        font-size: 3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h2 class="mb-0">User Profile</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="avatar-upload">
+                                <div class="avatar-edit">
+                                    {{ form.profile_picture }}
+                                    <label for="id_profile_picture" title="Change avatar">
+                                        <i class="bi bi-camera"></i>
+                                    </label>
+                                    {% if form.instance.profile_picture %}
+                                    <button type="button" class="btn btn-sm btn-danger mt-2" id="remove-avatar" style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);">
+                                        <i class="bi bi-trash"></i> Remove
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                <div class="avatar-preview">
+                                    <div id="imagePreview" style="background-image: url('{{ form.instance.get_avatar_url }}');" class="{% if not form.instance.profile_picture %}avatar-placeholder{% endif %}">
+                                        {% if not form.instance.profile_picture %}
+                                            <i class="bi bi-person"></i>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <h4>{{ user.username }}</h4>
+                            <p class="text-muted">Member since {{ user.date_joined|date:"F Y" }}</p>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">Account Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Username</dt>
+                                    <dd class="col-sm-8">{{ user.username }}</dd>
+                                    
+                                    <dt class="col-sm-4">Email</dt>
+                                    <dd class="col-sm-8">{{ user.email|default:"Not provided" }}</dd>
+                                    
+                                    <dt class="col-sm-4">Last Login</dt>
+                                    <dd class="col-sm-8">{{ user.last_login|timesince }} ago</dd>
+                                    
+                                    <dt class="col-sm-4">Date Joined</dt>
+                                    <dd class="col-sm-8">{{ user.date_joined|date:"F j, Y" }}</dd>
+                                </dl>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Home
+                            </a>
+                            <a href="{% url 'logout' %}" class="btn btn-danger">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

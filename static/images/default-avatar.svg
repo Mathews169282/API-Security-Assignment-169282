@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Background Circle -->
+    <circle cx="100" cy="100" r="100" fill="#e9ecef"/>
+    
+    <!-- Person Shape -->
+    <circle cx="100" cy="80" r="40" fill="#6c757d"/>
+    <path d="M100 120C70 120 40 140 40 170V180C40 191.046 48.9543 200 60 200H140C151.046 200 160 191.046 160 180V170C160 140 130 120 100 120Z" fill="#6c757d"/>
+    
+    <!-- Initials (JS for John Smith as example) -->
+    <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">
+        JS
+    </text>
+</svg>

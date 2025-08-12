@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0">Welcome to My Django Project</h2>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    {% if user.is_authenticated %}
+                        Hello, {{ user.username }}! You are now logged in.
+                    {% else %}
+                        Welcome! Please <a href="{% url 'login' %}">login</a> or 
+                        <a href="{% url 'register' %}">register</a> to get started.
+                    {% endif %}
+                </p>
+                
+                <div class="mt-4">
+                    <h4>Project Features:</h4>
+                    <ul class="list-group">
+                        <li class="list-group-item">User Authentication (Register, Login, Logout)</li>
+                        <li class="list-group-item">Responsive Design with Bootstrap 5</li>
+                        <li class="list-group-item">Django Messages Framework</li>
+                        <li class="list-group-item">Static Files (CSS/JS) Support</li>
+                        <li class="list-group-item">Ready for Your Custom Models and Views</li>
+                    </ul>
+                </div>
+                
+                {% if user.is_authenticated %}
+                    <div class="mt-4">
+                        <a href="{% url 'profile' %}" class="btn btn-primary">View Profile</a>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Logout</a>
+                    </div>
+                {% else %}
+                    <div class="mt-4">
+                        <a href="{% url 'login' %}" class="btn btn-primary me-2">Login</a>
+                        <a href="{% url 'register' %}" class="btn btn-success">Register</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

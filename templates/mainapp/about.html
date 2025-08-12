@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}About - My Django Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h1 class="mb-0">About This Blog</h1>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center mb-5">
+                    <div class="col-md-6">
+                        <h2>Welcome to Our Blog</h2>
+                        <p class="lead">
+                            This is a simple blog application built with Django, the popular Python web framework.
+                            It demonstrates various features including user authentication, CRUD operations, and more.
+                        </p>
+                        <p>
+                            Whether you're a developer looking to learn Django or just someone who enjoys reading and
+                            sharing thoughts, this platform is for you!
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-center">
+                        <img src="https://via.placeholder.com/400x300" alt="About Us" class="img-fluid rounded shadow">
+                    </div>
+                </div>
+
+                <div class="row mb-5">
+                    <div class="col-12">
+                        <h2 class="text-center mb-4">Key Features</h2>
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body text-center">
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle d-inline-block mb-3">
+                                            <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
+                                        </div>
+                                        <h4>User Authentication</h4>
+                                        <p class="text-muted">
+                                            Secure user registration, login, and profile management with password reset functionality.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body text-center">
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle d-inline-block mb-3">
+                                            <i class="bi bi-file-earmark-post text-primary" style="font-size: 2rem;"></i>
+                                        </div>
+                                        <h4>Blog Posts</h4>
+                                        <p class="text-muted">
+                                            Create, read, update, and delete blog posts with rich text formatting.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body text-center">
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle d-inline-block mb-3">
+                                            <i class="bi bi-chat-dots text-primary" style="font-size: 2rem;"></i>
+                                        </div>
+                                        <h4>Comments</h4>
+                                        <p class="text-muted">
+                                            Engage with the community through comments on blog posts.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <h3>Our Mission</h3>
+                        <p>
+                            Our mission is to provide a platform where people can share their knowledge, experiences,
+                            and ideas with the world. We believe in the power of community and the free exchange of
+                            information.
+                        </p>
+                        <p>
+                            Whether you're a seasoned developer or just starting your journey, we welcome you to be
+                            part of our growing community.
+                        </p>
+                    </div>
+                    <div class="col-lg-6 mb-4">
+                        <h3>Get In Touch</h3>
+                        <p>
+                            Have questions or feedback? We'd love to hear from you!
+                        </p>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-envelope me-2"></i> 
+                                <a href="mailto:contact@example.com" class="text-decoration-none">
+                                    contact@example.com
+                                </a>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-twitter me-2"></i>
+                                <a href="https://twitter.com/example" target="_blank" class="text-decoration-none">
+                                    @example
+                                </a>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-github me-2"></i>
+                                <a href="https://github.com/example/blog" target="_blank" class="text-decoration-none">
+                                    github.com/example/blog
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <a href="{% url 'post-list' %}" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-book"></i> Read Our Blog
+                    </a>
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-person-plus"></i> Join Our Community
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    .feature-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #0d6efd;
+    }
+</style>
+{% endblock %}
